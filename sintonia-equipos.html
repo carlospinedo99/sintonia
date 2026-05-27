@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>¡SINTONÍA! · Juego de equipos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7ec;
+    --bg2:#ffeede;
+    --ink:#3a2b4d;
+    --dim:#8a7aa0;
+    --coral:#ff6b6b;
+    --tangerine:#ff9f40;
+    --sun:#ffd23f;
+    --mint:#3ddc97;
+    --sky:#4dabf7;
+    --grape:#9775fa;
+    --bubble:#ff8fab;
+    --paper:#fffdf8;
+    --line:#ead9c4;
+    --shadow:rgba(94,62,40,.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;overscroll-behavior:none;}
+  body{
+    font-family:'Fredoka',sans-serif;color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,159,64,.22), transparent 30%),
+      radial-gradient(circle at 88% 12%, rgba(151,117,250,.18), transparent 32%),
+      radial-gradient(circle at 80% 88%, rgba(61,220,151,.18), transparent 34%),
+      radial-gradient(circle at 18% 92%, rgba(77,171,247,.18), transparent 34%),
+      var(--bg);
+    min-height:100dvh;overflow-x:hidden;position:relative;
+  }
+  /* floating confetti dots */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:
+      radial-gradient(circle, var(--coral) 50%, transparent 52%),
+      radial-gradient(circle, var(--sky) 50%, transparent 52%),
+      radial-gradient(circle, var(--mint) 50%, transparent 52%),
+      radial-gradient(circle, var(--grape) 50%, transparent 52%);
+    background-size:140px 140px,180px 180px,160px 160px,200px 200px;
+    background-position:10px 30px,90px 120px,120px 60px,40px 160px;
+    background-repeat:repeat;
+    mask-image:radial-gradient(circle at 50% 40%,transparent 30%,#000 95%);
+    -webkit-mask-image:radial-gradient(circle at 50% 40%,transparent 30%,#000 95%);
+  }
+  .app{position:relative;z-index:1;max-width:540px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);}
+  .screen{display:none;flex:1;flex-direction:column;animation:fade .4s cubic-bezier(.34,1.56,.64,1) both;}
+  .screen.active{display:flex;}
+  @keyframes fade{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+
+  /* ---------- TYPE ---------- */
+  h1,h2,.display{font-family:'Baloo 2',cursive;font-weight:800;}
+
+  /* ---------- BRAND ---------- */
+  .brand{text-align:center;padding:30px 0 6px;}
+  .brand h1{font-size:clamp(44px,15vw,68px);line-height:.9;letter-spacing:-.01em;
+    background:linear-gradient(100deg,var(--coral),var(--tangerine) 35%,var(--grape) 75%,var(--sky));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transform:rotate(-2deg);filter:drop-shadow(0 4px 0 rgba(255,255,255,.6));}
+  .brand .sub{font-weight:600;font-size:15px;color:var(--dim);margin-top:10px;}
+  .blob{display:inline-block;padding:4px 14px;border-radius:30px;background:var(--sun);color:#6b4e00;font-weight:700;transform:rotate(-1deg);box-shadow:0 3px 0 rgba(0,0,0,.08);}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{appearance:none;border:none;cursor:pointer;width:100%;font-family:'Baloo 2';font-weight:700;font-size:19px;
+    padding:17px;border-radius:22px;color:#fff;position:relative;transition:transform .1s,box-shadow .1s;}
+  .btn{background:var(--coral);box-shadow:0 6px 0 #d94f4f, 0 10px 18px var(--shadow);}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d94f4f,0 4px 8px var(--shadow);}
+  .btn.sky{background:var(--sky);box-shadow:0 6px 0 #2f8fd6,0 10px 18px var(--shadow);}
+  .btn.sky:active{box-shadow:0 2px 0 #2f8fd6,0 4px 8px var(--shadow);}
+  .btn.mint{background:var(--mint);box-shadow:0 6px 0 #2bb87c,0 10px 18px var(--shadow);}
+  .btn.mint:active{box-shadow:0 2px 0 #2bb87c,0 4px 8px var(--shadow);}
+  .btn.grape{background:var(--grape);box-shadow:0 6px 0 #7c5be0,0 10px 18px var(--shadow);}
+  .btn.grape:active{box-shadow:0 2px 0 #7c5be0,0 4px 8px var(--shadow);}
+  .btn.sun{background:var(--sun);color:#6b4e00;box-shadow:0 6px 0 #e6b800,0 10px 18px var(--shadow);}
+  .btn.sun:active{box-shadow:0 2px 0 #e6b800,0 4px 8px var(--shadow);}
+  .btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line),0 8px 14px var(--shadow);}
+  .btn.ghost:active{box-shadow:0 1px 0 var(--line);transform:translateY(3px);}
+  .btn:disabled{opacity:.45;pointer-events:none;}
+  .btn-row{display:flex;gap:12px;}.btn-row .btn{flex:1;}
+
+  /* ---------- CARDS ---------- */
+  .card{background:var(--paper);border:2px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 8px 0 rgba(234,217,196,.5),0 14px 24px var(--shadow);}
+  .menu{display:flex;flex-direction:column;gap:14px;margin-top:auto;margin-bottom:26px;}
+
+  .howto{margin-top:24px;}
+  .howto h3{font-family:'Baloo 2';font-size:19px;margin-bottom:14px;color:var(--coral);}
+  .howto ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:13px;}
+  .howto li{counter-increment:s;position:relative;padding-left:46px;font-size:15px;line-height:1.45;font-weight:500;}
+  .howto li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:16px;color:#fff;background:var(--sky);box-shadow:0 3px 0 #2f8fd6;}
+  .howto li:nth-child(2)::before{background:var(--tangerine);box-shadow:0 3px 0 #d97a1f;}
+  .howto li:nth-child(3)::before{background:var(--mint);box-shadow:0 3px 0 #2bb87c;}
+  .howto li:nth-child(4)::before{background:var(--grape);box-shadow:0 3px 0 #7c5be0;}
+  .howto li:nth-child(5)::before{background:var(--bubble);box-shadow:0 3px 0 #e06f8c;}
+
+  /* ---------- SETUP ---------- */
+  .panel-title{font-family:'Baloo 2';font-size:17px;margin-bottom:14px;color:var(--ink);}
+  .stepper{display:flex;align-items:center;justify-content:space-between;}
+  .step-ctl{display:flex;align-items:center;gap:10px;}
+  .step-btn{width:46px;height:46px;border-radius:16px;border:none;background:var(--sun);color:#6b4e00;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #e6b800;}
+  .step-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #e6b800;}
+  .step-val{font-family:'Baloo 2';font-size:28px;min-width:40px;text-align:center;color:var(--coral);font-weight:800;}
+  .lab{font-size:16px;font-weight:600;}
+  .teams{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+  .team-row{display:flex;align-items:center;gap:12px;}
+  .team-dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.12);}
+  .team-input{flex:1;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:13px 15px;color:var(--ink);font-family:'Fredoka';font-size:16px;font-weight:600;}
+  .team-input:focus{outline:none;border-color:var(--coral);}
+  .seg{display:flex;gap:8px;background:var(--bg2);padding:6px;border-radius:18px;}
+  .seg button{flex:1;border:none;background:transparent;color:var(--dim);font-family:'Baloo 2';font-weight:700;font-size:15px;padding:12px 4px;border-radius:13px;cursor:pointer;transition:.15s;}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line);}
+  .seg.color1 button.on{color:var(--coral);}
+  .gap{margin-top:18px;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 12px;}
+  .turn-chip{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:30px;padding:8px 16px;box-shadow:0 4px 0 var(--line);}
+  .turn-chip .team-dot{width:18px;height:18px;}
+  .turn-chip .nm{font-family:'Baloo 2';font-weight:700;font-size:16px;}
+  .round-chip{font-family:'Baloo 2';font-weight:700;font-size:14px;color:var(--dim);background:#fff;border:2px solid var(--line);border-radius:30px;padding:8px 14px;box-shadow:0 4px 0 var(--line);}
+
+  /* ---------- STAGE / DIAL ---------- */
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+  .dial-wrap{position:relative;width:min(94vw,460px);aspect-ratio:1/.6;margin:4px auto;}
+  svg.dial{width:100%;height:100%;overflow:visible;}
+  .gauge-bg{fill:#fffdf8;stroke:var(--line);stroke-width:3;}
+  .needle line{stroke:var(--ink);stroke-width:5;stroke-linecap:round;}
+  .needle circle{fill:#fff;stroke:var(--ink);stroke-width:4;}
+  .hub{fill:var(--ink);}
+  .hub-ring{fill:#fff;stroke:var(--ink);stroke-width:4;}
+  .tick{stroke:rgba(58,43,77,.18);stroke-width:2;}
+
+  .labels{display:flex;justify-content:space-between;width:min(94vw,460px);margin:0 auto;gap:12px;}
+  .labels .lab2{flex:1;text-align:center;padding:14px 8px;border-radius:18px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12);}
+  .labels .lab2.left{background:var(--sky);box-shadow:0 5px 0 #2f8fd6;}
+  .labels .lab2.right{background:var(--coral);box-shadow:0 5px 0 #d94f4f;}
+  .labels .lab2 .t{font-family:'Baloo 2';font-weight:800;font-size:17px;line-height:1.05;}
+  .labels .lab2 .a{font-size:11px;font-weight:600;opacity:.85;margin-top:4px;}
+
+  /* ---------- PHASE ---------- */
+  .phase{text-align:center;}
+  .eyebrow{display:inline-block;font-family:'Baloo 2';font-weight:700;font-size:13px;letter-spacing:.05em;color:#6b4e00;background:var(--sun);padding:5px 14px;border-radius:30px;margin-bottom:14px;box-shadow:0 3px 0 #e6b800;}
+  .phase h2{font-size:24px;margin-bottom:10px;line-height:1.15;}
+  .phase p{font-size:16px;color:var(--dim);line-height:1.5;font-weight:500;}
+  .emoji-big{font-size:54px;display:block;margin-bottom:6px;animation:bob 2s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .psychic{color:var(--coral);font-weight:700;}
+  .clue-display{font-family:'Baloo 2';font-weight:800;font-size:clamp(22px,7vw,30px);color:var(--ink);margin:8px 0;padding:18px 16px;border-radius:20px;background:var(--sun);box-shadow:0 5px 0 #e6b800;word-break:break-word;transform:rotate(-1deg);}
+  .clue-input{width:100%;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:16px;color:var(--ink);font-family:'Baloo 2';font-size:19px;font-weight:700;text-align:center;margin:16px 0;}
+  .clue-input:focus{outline:none;border-color:var(--tangerine);}
+
+  /* counter-guess buttons */
+  .counter-row{display:flex;gap:14px;width:100%;margin:8px 0;}
+  .counter-btn{flex:1;border:none;cursor:pointer;font-family:'Baloo 2';font-weight:800;font-size:18px;padding:20px 10px;border-radius:20px;color:#fff;transition:transform .1s;}
+  .counter-btn.l{background:var(--sky);box-shadow:0 6px 0 #2f8fd6;}
+  .counter-btn.r{background:var(--coral);box-shadow:0 6px 0 #d94f4f;}
+  .counter-btn:active{transform:translateY(3px);}
+  .counter-btn.sel{outline:4px solid var(--ink);outline-offset:3px;}
+  .counter-btn .big{font-size:30px;display:block;}
+
+  .score-burst{font-family:'Baloo 2';font-weight:800;font-size:60px;color:var(--coral);line-height:1;margin:4px 0;}
+  .score-burst small{display:block;font-size:18px;color:var(--dim);font-weight:600;}
+  .bonus-line{font-size:15px;font-weight:600;color:var(--mint);margin-top:8px;}
+  .bonus-line.miss{color:var(--dim);}
+
+  /* ---------- SCOREBOARD ---------- */
+  .scoreboard{display:flex;flex-direction:column;gap:12px;margin:10px 0 18px;}
+  .score-row{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:var(--paper);border:2px solid var(--line);box-shadow:0 5px 0 rgba(234,217,196,.6);}
+  .score-row.lead{border-color:var(--sun);background:#fffbe9;box-shadow:0 5px 0 #ffe98a;}
+  .score-row .rank{font-family:'Baloo 2';font-weight:800;font-size:22px;color:var(--dim);width:28px;}
+  .score-row.lead .rank{color:var(--tangerine);}
+  .score-row .nm{flex:1;font-family:'Baloo 2';font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px;}
+  .score-row .pts{font-family:'Baloo 2';font-weight:800;font-size:26px;color:var(--sky);}
+  .progress{height:8px;border-radius:8px;background:var(--bg2);margin-top:8px;overflow:hidden;}
+  .progress span{display:block;height:100%;border-radius:8px;background:var(--mint);transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+
+  .winner{text-align:center;padding:30px 0 6px;}
+  .winner .crown{font-size:64px;animation:bob 2s ease-in-out infinite;}
+  .winner h2{font-size:clamp(30px,9vw,44px);margin-top:6px;
+    background:linear-gradient(100deg,var(--coral),var(--grape));-webkit-background-clip:text;background-clip:text;color:transparent;transform:rotate(-2deg);}
+
+  .footnote{text-align:center;font-size:12px;color:var(--dim);opacity:.7;padding:14px 0 22px;font-weight:500;}
+  .swipe-hint{font-size:14px;color:var(--dim);font-weight:600;text-align:center;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="home">
+    <div class="brand">
+      <h1>¡SINTONÍA!</h1>
+      <div class="sub">Adivina lo que piensa tu equipo · <span class="blob">por turnos</span></div>
+    </div>
+
+    <div class="card howto">
+      <h3>¿Cómo se juega? 🎯</h3>
+      <ol>
+        <li>El <b>Adivino</b> de tu equipo ve en secreto una zona oculta sobre un espectro (ej. "Frío ↔ Caliente").</li>
+        <li>Da <b>una pista</b> de una palabra o frase para señalar esa zona.</li>
+        <li>Su equipo <b>mueve la aguja</b> a donde crea que apunta la pista.</li>
+        <li>El <b>equipo rival</b> apuesta si el blanco quedó a la izquierda o derecha de la aguja.</li>
+        <li>¡Se suman los puntos y le toca al siguiente equipo! 🎉</li>
+      </ol>
+    </div>
+
+    <div class="menu">
+      <button class="btn" onclick="go('setup')">¡JUGAR!</button>
+      <button class="btn sky" onclick="quickPlay()">Partida rápida · 2 equipos</button>
+    </div>
+    <div class="footnote">INSPIRADO EN WAVELENGTH · VERSIÓN PARA JUGAR EN GRUPO</div>
+  </section>
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen" id="setup">
+    <div class="brand" style="padding:24px 0 8px"><h1 style="font-size:38px">Ajustes 🛠️</h1></div>
+
+    <div class="card">
+      <div class="stepper">
+        <span class="lab">¿Cuántos equipos?</span>
+        <div class="step-ctl">
+          <button class="step-btn" onclick="changeTeams(-1)">−</button>
+          <span class="step-val" id="teamCount">2</span>
+          <button class="step-btn" onclick="changeTeams(1)">+</button>
+        </div>
+      </div>
+      <div class="teams" id="teamInputs"></div>
+    </div>
+
+    <div class="card gap">
+      <div class="panel-title">🏁 Meta para ganar</div>
+      <div class="seg color1" id="goalSeg">
+        <button data-g="10" class="on">10</button>
+        <button data-g="15">15</button>
+        <button data-g="20">20</button>
+        <button data-g="0">Libre</button>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="panel-title">🃏 Tipo de cartas</div>
+      <div class="seg color1" id="catSeg">
+        <button data-c="todas" class="on">Todas</button>
+        <button data-c="general">Normales</button>
+        <button data-c="picante">Picantes 🌶️</button>
+      </div>
+    </div>
+
+    <div class="menu" style="margin-top:auto;margin-bottom:22px">
+      <button class="btn mint" onclick="startGame()">¡COMENZAR!</button>
+      <button class="btn ghost" onclick="go('home')">Volver</button>
+    </div>
+  </section>
+
+  <!-- ============ HANDOFF ============ -->
+  <section class="screen" id="handoff">
+    <div class="topbar">
+      <div class="turn-chip" id="ho_team"><span class="team-dot"></span><span class="nm"></span></div>
+      <div class="round-chip">Ronda <b id="ho_round">1</b></div>
+    </div>
+    <div class="stage">
+      <div class="card phase" style="width:100%">
+        <span class="emoji-big">🤫</span>
+        <span class="eyebrow">Solo para el adivino</span>
+        <h2 id="ho_title">¡Turno del Equipo!</h2>
+        <p>El <span class="psychic" id="ho_name">Adivino</span> verá la zona secreta. ¡Que nadie más mire la pantalla!</p>
+        <button class="btn sun" style="margin-top:22px" onclick="showSecret()">Soy el Adivino · ver zona</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECRET ============ -->
+  <section class="screen" id="secret">
+    <div class="topbar">
+      <div class="turn-chip"><span class="team-dot" style="background:var(--sun)"></span><span class="nm">Zona secreta 🤫</span></div>
+      <div class="round-chip">Ronda <b id="sc_round">1</b></div>
+    </div>
+    <div class="stage">
+      <div class="dial-wrap"><div id="secretDial"></div></div>
+      <div class="labels">
+        <div class="lab2 left"><div class="t" id="sc_left"></div><div class="a">⟵ 0%</div></div>
+        <div class="lab2 right"><div class="t" id="sc_right"></div><div class="a">100% ⟶</div></div>
+      </div>
+      <div class="card phase" style="margin-top:16px;width:100%">
+        <span class="eyebrow">Tu pista 💡</span>
+        <p>Una palabra o frase que lleve a tu equipo a la zona iluminada.</p>
+        <input class="clue-input" id="clueInput" placeholder="Escribe aquí…" maxlength="60" autocomplete="off">
+        <button class="btn sun" onclick="submitClue()">¡Listo! Ocultar y pasar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUESS ============ -->
+  <section class="screen" id="guess">
+    <div class="topbar">
+      <div class="turn-chip" id="gu_team"><span class="team-dot"></span><span class="nm"></span></div>
+      <div class="round-chip">Ronda <b id="gu_round">1</b></div>
+    </div>
+    <div class="stage">
+      <div class="card phase" style="width:100%;padding:14px 18px;margin-bottom:2px">
+        <span class="eyebrow">La pista es</span>
+        <div class="clue-display" id="gu_clue"></div>
+      </div>
+      <div class="dial-wrap"><div id="guessDial"></div></div>
+      <div class="labels">
+        <div class="lab2 left"><div class="t" id="gu_left"></div></div>
+        <div class="lab2 right"><div class="t" id="gu_right"></div></div>
+      </div>
+      <p class="swipe-hint">Desliza el dedo sobre el tablero 👆</p>
+      <div class="menu" style="margin-top:12px;margin-bottom:16px">
+        <button class="btn grape" onclick="lockGuess()">CONFIRMAR AGUJA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNTER (equipo rival) ============ -->
+  <section class="screen" id="counter">
+    <div class="topbar">
+      <div class="turn-chip" id="co_team"><span class="team-dot"></span><span class="nm"></span></div>
+      <div class="round-chip">Contra-apuesta</div>
+    </div>
+    <div class="stage">
+      <div class="card phase" style="width:100%">
+        <span class="emoji-big">🎲</span>
+        <span class="eyebrow">¡Equipo rival!</span>
+        <h2 id="co_title">¿Dónde está el blanco?</h2>
+        <p>Respecto a donde quedó la aguja, ¿la zona secreta está más a la izquierda o a la derecha? Aciertan = <b>+1 punto</b>.</p>
+      </div>
+      <div class="dial-wrap"><div id="counterDial"></div></div>
+      <div class="counter-row">
+        <button class="counter-btn l" id="cbL" onclick="pickCounter('L')"><span class="big">⟵</span>Izquierda</button>
+        <button class="counter-btn r" id="cbR" onclick="pickCounter('R')"><span class="big">⟶</span>Derecha</button>
+      </div>
+      <div class="menu" style="margin-top:6px;margin-bottom:16px">
+        <button class="btn" id="coConfirm" onclick="lockCounter()" disabled>CONFIRMAR APUESTA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVEAL ============ -->
+  <section class="screen" id="reveal">
+    <div class="topbar">
+      <div class="turn-chip" id="rv_team"><span class="team-dot"></span><span class="nm"></span></div>
+      <div class="round-chip">Ronda <b id="rv_round">1</b></div>
+    </div>
+    <div class="stage">
+      <div class="dial-wrap"><div id="revealDial"></div></div>
+      <div class="labels">
+        <div class="lab2 left"><div class="t" id="rv_left"></div></div>
+        <div class="lab2 right"><div class="t" id="rv_right"></div></div>
+      </div>
+      <div class="card phase" style="margin-top:16px;width:100%">
+        <div class="score-burst" id="rv_score">+0<small>PUNTOS</small></div>
+        <p id="rv_msg"></p>
+        <div class="bonus-line" id="rv_bonus"></div>
+        <button class="btn mint" style="margin-top:18px" onclick="nextRound()">Siguiente turno →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCORES ============ -->
+  <section class="screen" id="scores">
+    <div class="brand" style="padding:24px 0 6px"><h1 style="font-size:38px">Marcador 🏆</h1></div>
+    <div class="scoreboard" id="scoreList"></div>
+    <div class="menu" style="margin-top:auto;margin-bottom:22px">
+      <button class="btn" onclick="continueFromScores()">Continuar</button>
+    </div>
+  </section>
+
+  <!-- ============ WIN ============ -->
+  <section class="screen" id="win">
+    <div class="winner">
+      <div class="crown">👑</div>
+      <h2 id="winName">Equipo</h2>
+      <p style="font-weight:600;color:var(--dim);margin-top:4px">¡GANA LA PARTIDA!</p>
+    </div>
+    <div class="scoreboard" id="finalScores" style="margin-top:20px"></div>
+    <div class="menu" style="margin-top:auto;margin-bottom:22px">
+      <button class="btn sun" onclick="rematch()">¡Revancha!</button>
+      <button class="btn ghost" onclick="go('home')">Menú principal</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===================== ESPECTROS ===================== */
+const SPECTRA={
+  general:[
+    ["Frío","Caliente"],["Malo","Bueno"],["Aburrido","Emocionante"],["Inútil","Útil"],
+    ["Feo","Bonito"],["Barato","Caro"],["Antiguo","Moderno"],["Tranquilo","Estresante"],
+    ["Común","Raro"],["Pequeño","Enorme"],["Lento","Rápido"],["Silencioso","Ruidoso"],
+    ["Redondo","Puntiagudo"],["Subestimado","Sobrevalorado"],["Suave","Áspero"],
+    ["Temporal","Permanente"],["Fácil","Difícil"],["Privado","Público"],["Mundano","Mágico"],
+    ["Saludable","Dañino"],["Serio","Gracioso"],["Frágil","Resistente"],["Reciente","Histórico"],
+    ["Local","Mundial"],["Líquido","Sólido"],["Ordenado","Caótico"],["Realista","Fantástico"],
+    ["Necesidad","Lujo"],["Casual","Formal"],["Simple","Complejo"],["Olvidable","Inolvidable"],
+    ["Natural","Artificial"],["Seguro","Peligroso"],["Trabajo","Diversión"],["Dulce","Salado"],
+    ["Infantil","Maduro"],["Triste","Feliz"],["Débil","Fuerte"]
+  ],
+  picante:[
+    ["Mejor amigo","Peor enemigo"],["Buena cita","Pesadilla romántica"],["Vergonzoso","Para presumir"],
+    ["Mentira piadosa","Mentira imperdonable"],["Chisme inofensivo","Chisme peligroso"],
+    ["Pareja ideal","Bandera roja total"],["Película mala","Obra maestra"],
+    ["Hábito sano","Placer culposo"],["Regalo terrible","Regalo soñado"],
+    ["Profe odiado","Profe inolvidable"],["Canción del momento","Clásico eterno"],
+    ["Excusa creíble","Excusa patética"],["Talento sobrevalorado","Talento subestimado"],
+    ["Comida triste","Comida feliz"],["Trabajo soñado","Pesadilla laboral"]
+  ]
+};
+function buildPool(c){if(c==='general')return[...SPECTRA.general];if(c==='picante')return[...SPECTRA.picante];return[...SPECTRA.general,...SPECTRA.picante];}
+
+const COLORS=["#4dabf7","#ff6b6b","#3ddc97","#9775fa"];
+const SHADOWS=["#2f8fd6","#d94f4f","#2bb87c","#7c5be0"];
+const DEFAULTS=["Equipo Azul","Equipo Rojo","Equipo Verde","Equipo Morado"];
+
+/* ===================== ESTADO ===================== */
+let G={teams:[],goal:10,category:'todas',pool:[],poolIdx:0,current:0,round:1,
+  target:0,spectrum:null,clue:"",guessVal:50,counterPick:null,lastScore:0};
+
+/* ===================== NAV ===================== */
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+/* ===================== SETUP ===================== */
+let teamCount=2;
+function renderTeamInputs(){
+  const c=document.getElementById('teamInputs');c.innerHTML='';
+  for(let i=0;i<teamCount;i++){
+    const prev=(G.teams[i]&&G.teams[i].name)||DEFAULTS[i];
+    const row=document.createElement('div');row.className='team-row';
+    row.innerHTML=`<span class="team-dot" style="background:${COLORS[i]}"></span>
+      <input class="team-input" data-i="${i}" maxlength="18" value="${prev}">`;
+    c.appendChild(row);
+  }
+}
+function changeTeams(d){teamCount=Math.max(2,Math.min(4,teamCount+d));document.getElementById('teamCount').textContent=teamCount;syncNames();renderTeamInputs();}
+function syncNames(){document.querySelectorAll('#teamInputs .team-input').forEach(inp=>{const i=+inp.dataset.i;G.teams[i]=G.teams[i]||{};G.teams[i].name=inp.value;});}
+document.getElementById('goalSeg').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#goalSeg button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');G.goal=+e.target.dataset.g;});
+document.getElementById('catSeg').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#catSeg button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');G.category=e.target.dataset.c;});
+
+function startGame(){
+  syncNames();G.teams=[];
+  document.querySelectorAll('#teamInputs .team-input').forEach((inp,i)=>{
+    G.teams.push({name:inp.value.trim()||DEFAULTS[i],color:COLORS[i],shadow:SHADOWS[i],score:0});
+  });
+  G.pool=buildPool(G.category);shuffle(G.pool);G.poolIdx=0;G.current=0;G.round=1;beginTurn();
+}
+function quickPlay(){
+  teamCount=2;
+  G.teams=[{name:DEFAULTS[0],color:COLORS[0],shadow:SHADOWS[0],score:0},{name:DEFAULTS[1],color:COLORS[1],shadow:SHADOWS[1],score:0}];
+  G.goal=10;G.category='todas';G.pool=buildPool('todas');shuffle(G.pool);G.poolIdx=0;G.current=0;G.round=1;beginTurn();
+}
+
+/* ===================== TURN FLOW ===================== */
+function beginTurn(){
+  if(G.poolIdx>=G.pool.length){shuffle(G.pool);G.poolIdx=0;}
+  G.spectrum=G.pool[G.poolIdx++];
+  G.target=8+Math.random()*84;
+  G.clue="";G.counterPick=null;
+  const t=G.teams[G.current];
+  setChip('ho_team',t);
+  document.getElementById('ho_round').textContent=G.round;
+  document.getElementById('ho_title').textContent='¡Turno de '+t.name+'!';
+  document.getElementById('ho_name').textContent='Adivino de '+t.name;
+  go('handoff');
+}
+function showSecret(){
+  document.getElementById('sc_round').textContent=G.round;
+  document.getElementById('sc_left').textContent=G.spectrum[0];
+  document.getElementById('sc_right').textContent=G.spectrum[1];
+  document.getElementById('clueInput').value="";
+  renderDial('secretDial',{showTarget:true,target:G.target,needle:null,interactive:false});
+  go('secret');
+  setTimeout(()=>document.getElementById('clueInput').focus(),300);
+}
+function submitClue(){
+  const v=document.getElementById('clueInput').value.trim();
+  if(!v){shake(document.getElementById('clueInput'));return;}
+  G.clue=v;const t=G.teams[G.current];
+  setChip('gu_team',t);
+  document.getElementById('gu_round').textContent=G.round;
+  document.getElementById('gu_clue').textContent='“'+v+'”';
+  document.getElementById('gu_left').textContent=G.spectrum[0];
+  document.getElementById('gu_right').textContent=G.spectrum[1];
+  G.guessVal=50;
+  renderDial('guessDial',{showTarget:false,needle:50,interactive:true,onMove:a=>{G.guessVal=a;}});
+  go('guess');
+}
+function lockGuess(){
+  // counter team = next team
+  const rival=G.teams[(G.current+1)%G.teams.length];
+  setChip('co_team',rival);
+  document.getElementById('co_title').textContent='¿Dónde está el blanco, '+rival.name+'?';
+  document.getElementById('gu_left')&&0;
+  G.counterPick=null;
+  document.getElementById('cbL').classList.remove('sel');
+  document.getElementById('cbR').classList.remove('sel');
+  document.getElementById('coConfirm').disabled=true;
+  // dial shows the locked needle, hides target, no interaction
+  renderDial('counterDial',{showTarget:false,needle:G.guessVal,interactive:false});
+  // labels for counter screen reuse from spectrum via small inline (set into counterDial labels? we have none) -> add quick labels under dial
+  go('counter');
+}
+function pickCounter(side){
+  G.counterPick=side;
+  document.getElementById('cbL').classList.toggle('sel',side==='L');
+  document.getElementById('cbR').classList.toggle('sel',side==='R');
+  document.getElementById('coConfirm').disabled=false;
+  haptic();
+}
+function lockCounter(){
+  // main team scoring
+  const diff=Math.abs(G.guessVal-G.target);
+  let pts=0,msg="";
+  if(diff<=4){pts=4;msg="¡Sintonía perfecta! 🎯";}
+  else if(diff<=10){pts=3;msg="¡Buenísimo, casi al centro! 🌟";}
+  else if(diff<=18){pts=2;msg="¡Muy cerca! 👏";}
+  else if(diff<=28){pts=1;msg="Vamos por buen camino 🙂";}
+  else{pts=0;msg="Fuera de sintonía esta vez 😅";}
+  G.lastScore=pts;
+  G.teams[G.current].score+=pts;
+
+  // counter team scoring (+1 if correct side)
+  const rivalIdx=(G.current+1)%G.teams.length;
+  const targetIsRight = G.target > G.guessVal; // higher value = more to the right
+  const correctSide = targetIsRight ? 'R' : 'L';
+  let bonus=0,bonusMsg="";
+  if(pts<4 && G.counterPick===correctSide){ // can't steal if perfect bullseye
+    bonus=1;G.teams[rivalIdx].score+=1;
+    bonusMsg='✅ '+G.teams[rivalIdx].name+' acertó el lado · +1';
+  } else if(pts===4 && G.counterPick===correctSide){
+    bonusMsg='🎯 ¡Centro perfecto! La contra-apuesta no roba punto';
+  } else {
+    bonusMsg='❌ '+G.teams[rivalIdx].name+' falló el lado';
+  }
+
+  const t=G.teams[G.current];
+  setChip('rv_team',t);
+  document.getElementById('rv_round').textContent=G.round;
+  document.getElementById('rv_left').textContent=G.spectrum[0];
+  document.getElementById('rv_right').textContent=G.spectrum[1];
+  document.getElementById('rv_score').innerHTML='+'+pts+'<small>'+(pts===1?'PUNTO':'PUNTOS')+'</small>';
+  document.getElementById('rv_msg').textContent=msg;
+  const bl=document.getElementById('rv_bonus');
+  bl.textContent=bonusMsg;bl.className='bonus-line'+(bonus?'':' miss');
+  renderDial('revealDial',{showTarget:true,target:G.target,needle:G.guessVal,interactive:false});
+  go('reveal');
+}
+function nextRound(){
+  if(G.goal>0){const w=G.teams.filter(t=>t.score>=G.goal);if(w.length){showWin();return;}}
+  G.current=(G.current+1)%G.teams.length;
+  if(G.current===0)G.round++;
+  renderScores('scoreList');pendingAfterScores=beginTurn;go('scores');
+}
+let pendingAfterScores=null;
+function continueFromScores(){if(pendingAfterScores){const f=pendingAfterScores;pendingAfterScores=null;f();}}
+
+/* ===================== SCORES / WIN ===================== */
+function renderScores(elId){
+  const el=document.getElementById(elId);
+  const sorted=[...G.teams].sort((a,b)=>b.score-a.score);
+  const max=Math.max(1,sorted[0].score);
+  const goalRef=G.goal>0?G.goal:Math.max(max,1);
+  el.innerHTML='';
+  sorted.forEach((t,i)=>{
+    const lead=(t.score===sorted[0].score&&t.score>0);
+    const row=document.createElement('div');row.className='score-row'+(lead?' lead':'');
+    row.innerHTML=`<span class="rank">${i+1}</span>
+      <span class="nm"><span class="team-dot" style="background:${t.color}"></span>${t.name}</span>
+      <span class="pts">${t.score}</span>`;
+    el.appendChild(row);
+    const pr=document.createElement('div');pr.className='progress';
+    pr.innerHTML=`<span style="width:${Math.min(100,t.score/goalRef*100)}%;background:${t.color}"></span>`;
+    el.appendChild(pr);
+  });
+}
+function showWin(){const s=[...G.teams].sort((a,b)=>b.score-a.score);document.getElementById('winName').textContent=s[0].name;renderScores('finalScores');go('win');}
+function rematch(){G.teams.forEach(t=>t.score=0);G.current=0;G.round=1;G.poolIdx=0;shuffle(G.pool);beginTurn();}
+
+/* ===================== DIAL ===================== */
+function valToAngle(v){return 180-(v/100)*180;}
+function polar(cx,cy,r,deg){const rad=deg*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];}
+function arcPath(cx,cy,r,a0,a1){const[x0,y0]=polar(cx,cy,r,a0);const[x1,y1]=polar(cx,cy,r,a1);const large=Math.abs(a1-a0)>180?1:0;const sweep=a0>a1?1:0;return`M ${x0} ${y0} A ${r} ${r} 0 ${large} ${sweep} ${x1} ${y1}`;}
+
+function renderDial(elId,opts){
+  const cx=200,cy=200,rO=185,rI=118;
+  const el=document.getElementById(elId);
+  let bands="";
+  if(opts.showTarget){
+    const t=opts.target;
+    const segs=[
+      {half:4,color:"#ffd23f"},
+      {half:10,color:"#ff9f40"},
+      {half:18,color:"#ff6b6b"},
+      {half:28,color:"#ff8fab"}
+    ];
+    for(let i=segs.length-1;i>=0;i--){
+      const s=segs[i];
+      const lo=Math.max(0,t-s.half),hi=Math.min(100,t+s.half);
+      const a0=valToAngle(lo),a1=valToAngle(hi);
+      const[x0o,y0o]=polar(cx,cy,rO,a0),[x1o,y1o]=polar(cx,cy,rO,a1);
+      const[x1i,y1i]=polar(cx,cy,rI,a1),[x0i,y0i]=polar(cx,cy,rI,a0);
+      bands+=`<path d="M ${x0o} ${y0o} A ${rO} ${rO} 0 0 1 ${x1o} ${y1o} L ${x1i} ${y1i} A ${rI} ${rI} 0 0 0 ${x0i} ${y0i} Z" fill="${s.color}"/>`;
+    }
+  }
+  let ticks="";
+  for(let i=0;i<=10;i++){const a=valToAngle(i*10);const[x0,y0]=polar(cx,cy,rI-2,a);const[x1,y1]=polar(cx,cy,rI+6,a);ticks+=`<line class="tick" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;}
+  const nv=opts.needle!==null&&opts.needle!==undefined?opts.needle:null;
+  const na=nv!==null?valToAngle(nv):90;const rot=90-na;
+  el.innerHTML=`
+  <svg class="dial" viewBox="0 0 400 232">
+    <path d="M ${cx-rO} ${cy} A ${rO} ${rO} 0 0 1 ${cx+rO} ${cy} L ${cx+rI} ${cy} A ${rI} ${rI} 0 0 0 ${cx-rI} ${cy} Z" class="gauge-bg"/>
+    ${bands}
+    <path d="${arcPath(cx,cy,rO,180,0)}" stroke="var(--ink)" stroke-width="3" fill="none" opacity=".25"/>
+    ${ticks}
+    ${nv!==null?`<g class="needle" id="${elId}_needle" style="transform:rotate(${rot}deg);transform-origin:200px 200px;transition:transform .05s linear">
+      <line x1="200" y1="200" x2="200" y2="46"/><circle cx="200" cy="46" r="8"/></g>`:''}
+    <circle class="hub-ring" cx="200" cy="200" r="22"/>
+    <circle class="hub" cx="200" cy="200" r="11"/>
+  </svg>`;
+  if(opts.interactive)attachDrag(el,elId,opts.onMove);
+}
+function attachDrag(container,elId,onMove){
+  const svg=container.querySelector('svg');const needle=container.querySelector('#'+elId+'_needle');let active=false;
+  function setFromPoint(cx2,cy2){
+    const r=svg.getBoundingClientRect();
+    const vx=(cx2-r.left)/r.width*400,vy=(cy2-r.top)/r.height*232;
+    let ang=Math.atan2(200-vy,vx-200)*180/Math.PI;ang=Math.max(0,Math.min(180,ang));
+    const val=(180-ang)/180*100;needle.style.transform='rotate('+(90-ang)+'deg)';
+    if(onMove)onMove(val);haptic();
+  }
+  const pt=e=>{const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY};};
+  const start=e=>{active=true;const p=pt(e);setFromPoint(p.x,p.y);e.preventDefault();};
+  const move=e=>{if(!active)return;const p=pt(e);setFromPoint(p.x,p.y);e.preventDefault();};
+  const end=()=>{active=false;};
+  svg.addEventListener('touchstart',start,{passive:false});svg.addEventListener('touchmove',move,{passive:false});svg.addEventListener('touchend',end);
+  svg.addEventListener('mousedown',start);window.addEventListener('mousemove',move);window.addEventListener('mouseup',end);
+}
+
+/* ===================== HELPERS ===================== */
+function setChip(elId,team){const el=document.getElementById(elId);el.querySelector('.team-dot').style.background=team.color;el.querySelector('.nm').textContent=team.name;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+function shake(el){el.style.animation='none';el.offsetHeight;el.style.animation='shk .4s';}
+function haptic(){if(navigator.vibrate)navigator.vibrate(4);}
+const sk=document.createElement('style');sk.textContent='@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}';document.head.appendChild(sk);
+renderTeamInputs();
+</script>
+</body>
+</html>
